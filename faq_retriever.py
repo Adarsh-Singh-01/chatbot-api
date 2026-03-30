@@ -30,7 +30,7 @@ def get_faq_answer(query: str):
     best_score = similarities[best_match_index]
 
     # Threshold (IMPORTANT tuning parameter)
-    if best_score > 0.6:
+    if best_score > 0.7:
         return answers[best_match_index]
 
     return None

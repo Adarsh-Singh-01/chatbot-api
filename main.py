@@ -16,22 +16,38 @@ def format_response(answer: str):
 
 
 @app.post("/chat")
+@app.post("/chat")
 def chat(req: ChatRequest):
+
+    # ✅ Step 1: Input validation
+    if not req.message.strip():
+        return {"response": "⚠️ Please enter a valid message."}
+
+    print("User:", req.message)
+
     message = req.message
 
-    # 1. Try FAQ first (fast + reliable)
-    faq_answer = get_faq_answer(message)
-    if faq_answer:
-        return {"response": format_response(faq_answer)}
-
-    # 2. Check intent
+    # ✅ Step 2: Intent detection
     intent = classify_intent(message)
+    print("Intent:", intent)
 
+    # ✅ Step 3: Learning FIRST
     if intent == "learning_request":
         data = call_learning_api(message)
-        return {"response": data}
+        return {
+            "type": "learning",
+            "response": data
+        }
 
-    # 3. Default fallback
+    # ✅ Step 4: FAQ SECOND
+    faq_answer = get_faq_answer(message)
+    if faq_answer:
+        return {
+            "type": "faq",
+            "response": faq_answer
+        }
+
+    # ✅ Step 5: Fallback
     return {
-        "response": "I can help you create a learning roadmap or answer questions about this platform. What would you like?"
+        "response": "I didn’t fully understand your request.\n\n👉 You can:\n1️⃣ Ask about the platform\n2️⃣ Request a learning roadmap\n\nTry:\n- 'How does this platform work?'\n- 'Create roadmap for data science'"
     }
